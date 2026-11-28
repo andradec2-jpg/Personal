@@ -48,7 +48,7 @@
 	"path": "/auth/register",
 	"body": {
 	  "email": "owner@test.com",
-	  "password": "Password123!";
+	  "password": "Password123!",
 	  "username": "owner"
 	},
 	"expectedStatus": 201
@@ -88,5 +88,78 @@
       }
     ]
   }
+
+
+  {
+    "name": "Non Member Cannot Access Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+   	  "email": "owner2@test.com",
+    	  "password": "Password123!",
+    	  "username": "owner2"
+  	},
+  	"expectedStatus": 201
+      },
+
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "owner2@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Private Group"
+  	},
+  	"expectedStatus": 201
+      },
+
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+	"body": {
+	  "email": "intruder@test.com",
+	  "password": "Password123!",
+    	  "username": "intruder"
+  	},
+  	"expectedStatus": 201
+      },
+
+      {
+	"name": "intruderLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "intruder@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+
+      {
+  	"method": "GET",
+  	"path": "/group/{{steps.group.body.group._id}}",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.intruderLogin.body.token}}"
+  	},
+  	"expectedStatus": 403
+      }
+    ]
+  }
+
 
 ]
