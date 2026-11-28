@@ -1,41 +1,92 @@
 [
   {
-    "name": "Create Group Successfully"
+    "name": "Create Group Successfully",
     "commands": [
       {
-	"method": "POST"
-	"path": "/auth/register"
+	"method": "POST",
+	"path": "/auth/register",
 	"body": {
-	  "email": "group@test.com"
-	  "password": "Password123!"
+	  "email": "group@test.com",
+	  "password": "Password123!",
 	  "username": "groupuser"
 	},
 	"expectedStatus": 201
       },
 
       {
-	"name": "login"
-	"method": "POST"
-	"path": "/auth/login"
+	"name": "login",
+	"method": "POST",
+	"path": "/auth/login",
 	"body": {
-	  "email": "group@test.com"
+	  "email": "group@test.com",
 	  "password": "Password123!"
 	},
 	"expectedStatus": 200
       },
 
       {
-	"method": "POST"
-	"path": "/group/create"
+	"name": "group",
+	"method": "POST",
+	"path": "/group/create",
 	"headers": {
 	  "Authorization": "Bearer {{steps.login.body.token}}"
 	},
 	"body": {
-	  "name": "Capstone Team"
+	  "name": "Capstone Team",
 	  "description": "Testing group creation"
 	},
-	"exepectedStatus": 201
+	"expectedStatus": 201
+      }
+    ]
+  },
+
+  {
+    "name": "Creator Can Access Group",
+    "commands": [
+      {
+	"method": "POST",
+	"path": "/auth/register",
+	"body": {
+	  "email": "owner@test.com",
+	  "password": "Password123!";
+	  "username": "owner"
+	},
+	"expectedStatus": 201
+      },
+
+      {
+	"name": "login",
+	"method": "POST",
+	"path": "/auth/login",
+	"body": {
+	  "email": "owner@test.com",
+	  "password": "Password123!"
+	},
+	"expectedStatus": 200
+      },
+
+      {
+	"name": "group",
+	"method": "POST",
+	"path": "/group/create",
+	"headers": {
+	  "Authorization": "Bearer {{steps.login.body.token}}"
+	},
+	"body": {
+	  "name": "Access Test Group"
+	},
+	"expectedStatus": 201
+      },
+
+      {
+	"method": "GET",
+	"path": "/group/{{steps.group.body.group._id}}",
+	"headers": {
+	  "Authorization": "Bearer {{steps.login.body.token}}"
+	},
+	"expectedStatus": 200
       }
     ]
   }
+
 ]
