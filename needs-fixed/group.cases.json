@@ -1,0 +1,41 @@
+[
+  {
+    "name": "Create Group Successfully"
+    "commands": [
+      {
+	"method": "POST"
+	"path": "/auth/register"
+	"body": {
+	  "email": "group@test.com"
+	  "password": "Password123!"
+	  "username": "groupuser"
+	},
+	"expectedStatus": 201
+      },
+
+      {
+	"name": "login"
+	"method": "POST"
+	"path": "/auth/login"
+	"body": {
+	  "email": "group@test.com"
+	  "password": "Password123!"
+	},
+	"expectedStatus": 200
+      },
+
+      {
+	"method": "POST"
+	"path": "/group/create"
+	"headers": {
+	  "Authorization": "Bearer {{steps.login.body.token}}"
+	},
+	"body": {
+	  "name": "Capstone Team"
+	  "description": "Testing group creation"
+	},
+	"exepectedStatus": 201
+      }
+    ]
+  }
+]
