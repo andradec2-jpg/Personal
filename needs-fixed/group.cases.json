@@ -12,7 +12,6 @@
 	},
 	"expectedStatus": 201
       },
-
       {
 	"name": "login",
 	"method": "POST",
@@ -23,7 +22,6 @@
 	},
 	"expectedStatus": 200
       },
-
       {
 	"name": "group",
 	"method": "POST",
@@ -39,7 +37,6 @@
       }
     ]
   },
-
   {
     "name": "Creator Can Access Group",
     "commands": [
@@ -53,7 +50,6 @@
 	},
 	"expectedStatus": 201
       },
-
       {
 	"name": "login",
 	"method": "POST",
@@ -64,7 +60,6 @@
 	},
 	"expectedStatus": 200
       },
-
       {
 	"name": "group",
 	"method": "POST",
@@ -77,7 +72,6 @@
 	},
 	"expectedStatus": 201
       },
-
       {
 	"method": "GET",
 	"path": "/group/{{steps.group.body.group._id}}",
@@ -87,9 +81,7 @@
 	"expectedStatus": 200
       }
     ]
-  }
-
-
+  },
   {
     "name": "Non Member Cannot Access Group",
     "commands": [
@@ -103,7 +95,6 @@
   	},
   	"expectedStatus": 201
       },
-
       {
   	"name": "ownerLogin",
   	"method": "POST",
@@ -114,7 +105,6 @@
   	},
   	"expectedStatus": 200
       },
-
       {
   	"name": "group",
   	"method": "POST",
@@ -127,7 +117,6 @@
   	},
   	"expectedStatus": 201
       },
-
       {
   	"method": "POST",
   	"path": "/auth/register",
@@ -138,7 +127,6 @@
   	},
   	"expectedStatus": 201
       },
-
       {
 	"name": "intruderLogin",
   	"method": "POST",
@@ -149,7 +137,6 @@
   	},
   	"expectedStatus": 200
       },
-
       {
   	"method": "GET",
   	"path": "/group/{{steps.group.body.group._id}}",
@@ -159,7 +146,197 @@
   	"expectedStatus": 403
       }
     ]
+  },
+  {
+    "name": "User Can Join Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "owner3@test.com",
+    	  "password": "Password123!",
+    	  "username": "owner3"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "owner3@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Join Test Group"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "member@test.com",
+    	  "password": "Password123!",
+    	  "username": "member"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "memberLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "member@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "POST",
+  	"path": "/group/{{steps.group.body.group._id}}/join",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.memberLogin.body.token}}"
+  	},
+  	"expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "User Can Leave Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "owner4@test.com",
+    	  "password": "Password123!",
+    	  "username": "owner4"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "owner4@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Leave Test Group"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "leaveuser@test.com",
+    	  "password": "Password123!",
+    	  "username": "leaveuser"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "memberLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "leaveuser@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "POST",
+  	"path": "/group/{{steps.group.body.group._id}}/join",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.memberLogin.body.token}}"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "POST",
+  	"path": "/group/{{steps.group.body.group._id}}/leave",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.memberLogin.body.token}}"
+  	},
+  	"expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "Group Owner Can Edit Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "editowner@test.com",
+    	  "password": "Password123!",
+    	  "username": "editowner"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "editowner@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Original Group Name",
+    	  "description": "Original Description"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "PATCH",
+  	"path": "/group/{{steps.group.body.group._id}}/edit",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Updated Group Name",
+    	  "description": "Updated Description"
+  	},
+  	"expectedStatus": 200
+	"expectedBody": {
+	  "msg": "Group updated successfully"
+	}
+      }
+    ]
   }
-
 
 ]
