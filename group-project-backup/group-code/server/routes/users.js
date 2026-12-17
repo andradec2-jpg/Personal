@@ -12,10 +12,34 @@ userRouter.use(requireAuth);
 // Error handling is covered by the global next() handler
 // Users are created through /auth/register
 
+userRouter.get("/search", async (req, res) => {
+    const { username } = req.query;
+
+    // Require a search term.
+    if (typeof username !== "string" || !username.trim()) {
+        return res.status(400).json({
+            msg: "Username search term is required"
+        });
+    }
+
+    // Search for partial username matches, excluding the current user.
+    const users = await User.find({
+        username: {
+            $regex: username.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+            $options: "i"
+        },
+        _id: { $ne: req.auth.userId }
+    })
+    .select("_id username pronouns")
+    .limit(20)
+    .lean();
+
+    return res.status(200).json({ users });
+});
+
 userRouter.get("/me", async (req, res, next) => {
     const user = await User
         .findById(req.auth.userId)
-        .select("-credentials")
         .lean();
     if (!user) return res.status(404).json({ error: "user not found" });
 
@@ -116,6 +140,7 @@ userRouter.delete("/me/delete", async (req, res, next) => {
     return res.sendStatus(204);
     // Current token must be cleared in frontend
 });
+
 
 userRouter.get("/:userId", async (req, res, next) => {
     const { userId } = req.params ?? {};

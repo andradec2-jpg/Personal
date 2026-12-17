@@ -1,0 +1,674 @@
+
+[
+  {
+    "name": "Personal events block only their owner",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "alice1@availability.test",
+          "password": "Password123!",
+          "username": "alice1"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginAlice",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "alice1@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "bob1@availability.test",
+          "password": "Password123!",
+          "username": "bob1"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginBob",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "bob1@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "carol1@availability.test",
+          "password": "Password123!",
+          "username": "carol1"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginCarol",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "carol1@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "body": {
+          "name": "Availability Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginBob.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginCarol.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "aliceSchedule",
+        "lookupUser": "{{steps.loginAlice.body.user.id}}"
+      },
+      {
+        "name": "aliceEvent",
+        "insertEvent": {
+          "title": "Alice Private Appointment",
+          "description": "Private test event",
+          "location": "Private location",
+          "parent": "{{steps.aliceSchedule.body.schedules}}",
+          "creator": "{{steps.loginAlice.body.user.id}}",
+          "attendees": [],
+          "span": {
+            "start": "2026-12-10T10:00:00.000Z",
+            "end": "2026-12-10T11:00:00.000Z",
+            "allDay": false
+          }
+        }
+      },
+      {
+        "name": "availability",
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/availability?start=2026-12-10T09:00:00.000Z&end=2026-12-10T13:00:00.000Z",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "tolerance": 0,
+          "commonFree": [
+            {
+              "start": "2026-12-10T09:00:00.000Z",
+              "end": "2026-12-10T10:00:00.000Z"
+            },
+            {
+              "start": "2026-12-10T11:00:00.000Z",
+              "end": "2026-12-10T13:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Group events block only listed attendees",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "alice2@availability.test",
+          "password": "Password123!",
+          "username": "alice2"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginAlice",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "alice2@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "bob2@availability.test",
+          "password": "Password123!",
+          "username": "bob2"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginBob",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "bob2@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "carol2@availability.test",
+          "password": "Password123!",
+          "username": "carol2"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginCarol",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "carol2@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "body": {
+          "name": "Availability Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginBob.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginCarol.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "groupEvent",
+        "insertEvent": {
+          "title": "Group Meeting",
+          "parent": "{{steps.group.body.group.schedules}}",
+          "creator": "{{steps.loginAlice.body.user.id}}",
+          "attendees": [
+            "{{steps.loginBob.body.user.id}}"
+          ],
+          "span": {
+            "start": "2026-12-10T10:00:00.000Z",
+            "end": "2026-12-10T11:00:00.000Z",
+            "allDay": false
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/availability?start=2026-12-10T09:00:00.000Z&end=2026-12-10T13:00:00.000Z",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "tolerance": 0,
+          "commonFree": [
+            {
+              "start": "2026-12-10T09:00:00.000Z",
+              "end": "2026-12-10T10:00:00.000Z"
+            },
+            {
+              "start": "2026-12-10T11:00:00.000Z",
+              "end": "2026-12-10T13:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Group events without attendees do not block availability",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "alice3@availability.test",
+          "password": "Password123!",
+          "username": "alice3"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginAlice",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "alice3@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "bob3@availability.test",
+          "password": "Password123!",
+          "username": "bob3"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginBob",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "bob3@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "carol3@availability.test",
+          "password": "Password123!",
+          "username": "carol3"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginCarol",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "carol3@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "body": {
+          "name": "Availability Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginBob.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginCarol.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "groupEvent",
+        "insertEvent": {
+          "title": "Group Deadline",
+          "parent": "{{steps.group.body.group.schedules}}",
+          "creator": "{{steps.loginAlice.body.user.id}}",
+          "attendees": [],
+          "span": {
+            "start": "2026-12-10T10:00:00.000Z",
+            "end": "2026-12-10T11:00:00.000Z",
+            "allDay": false
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/availability?start=2026-12-10T09:00:00.000Z&end=2026-12-10T13:00:00.000Z",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "tolerance": 0,
+          "commonFree": [
+            {
+              "start": "2026-12-10T09:00:00.000Z",
+              "end": "2026-12-10T13:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Excluded members are removed from the analysis",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "alice4@availability.test",
+          "password": "Password123!",
+          "username": "alice4"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginAlice",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "alice4@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "bob4@availability.test",
+          "password": "Password123!",
+          "username": "bob4"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginBob",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "bob4@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "carol4@availability.test",
+          "password": "Password123!",
+          "username": "carol4"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginCarol",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "carol4@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "body": {
+          "name": "Availability Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginBob.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginCarol.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "carolSchedule",
+        "lookupUser": "{{steps.loginCarol.body.user.id}}"
+      },
+      {
+        "name": "carolEvent",
+        "insertEvent": {
+          "title": "Carol Private Event",
+          "parent": "{{steps.carolSchedule.body.schedules}}",
+          "creator": "{{steps.loginCarol.body.user.id}}",
+          "attendees": [],
+          "span": {
+            "start": "2026-12-10T09:00:00.000Z",
+            "end": "2026-12-10T13:00:00.000Z",
+            "allDay": false
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/availability?start=2026-12-10T09:00:00.000Z&end=2026-12-10T13:00:00.000Z&tolerance=0&exclude={{steps.loginCarol.body.user.id}}",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "tolerance": 0,
+          "members": [
+            {
+              "username": "alice4"
+            },
+            {
+              "username": "bob4"
+            }
+          ],
+          "commonFree": [
+            {
+              "start": "2026-12-10T09:00:00.000Z",
+              "end": "2026-12-10T13:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Overlapping personal intervals are merged",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "alice5@availability.test",
+          "password": "Password123!",
+          "username": "alice5"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginAlice",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "alice5@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "bob5@availability.test",
+          "password": "Password123!",
+          "username": "bob5"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginBob",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "bob5@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "carol5@availability.test",
+          "password": "Password123!",
+          "username": "carol5"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginCarol",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "carol5@availability.test",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "body": {
+          "name": "Availability Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginBob.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/group/{{steps.group.body.group._id}}/join",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginCarol.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "aliceSchedule",
+        "lookupUser": "{{steps.loginAlice.body.user.id}}"
+      },
+      {
+        "name": "aliceEventOne",
+        "insertEvent": {
+          "title": "Personal Event One",
+          "parent": "{{steps.aliceSchedule.body.schedules}}",
+          "creator": "{{steps.loginAlice.body.user.id}}",
+          "attendees": [],
+          "span": {
+            "start": "2026-12-10T10:00:00.000Z",
+            "end": "2026-12-10T11:00:00.000Z",
+            "allDay": false
+          }
+        }
+      },
+      {
+        "name": "aliceEventTwo",
+        "insertEvent": {
+          "title": "Personal Event Two",
+          "parent": "{{steps.aliceSchedule.body.schedules}}",
+          "creator": "{{steps.loginAlice.body.user.id}}",
+          "attendees": [],
+          "span": {
+            "start": "2026-12-10T10:30:00.000Z",
+            "end": "2026-12-10T12:00:00.000Z",
+            "allDay": false
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/availability?start=2026-12-10T09:00:00.000Z&end=2026-12-10T13:00:00.000Z",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginAlice.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "tolerance": 0,
+          "commonFree": [
+            {
+              "start": "2026-12-10T09:00:00.000Z",
+              "end": "2026-12-10T10:00:00.000Z"
+            },
+            {
+              "start": "2026-12-10T12:00:00.000Z",
+              "end": "2026-12-10T13:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

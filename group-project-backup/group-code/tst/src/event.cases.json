@@ -1,0 +1,111 @@
+[
+  {
+    "name": "Event Can Be Created In Personal Schedule",
+    "commands": [
+      {
+  	"name": "reg",
+  	"method": "post",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "event-owner@example.com",
+    	  "password": "ValidPassword123!",
+    	  "username": "eventOwner"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "login",
+  	"method": "post",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "event-owner@example.com",
+    	  "password": "ValidPassword123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "me",
+  	"method": "get",
+  	"path": "/user/me",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.login.body.token}}"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "event",
+  	"method": "post",
+  	"path": "/user/{{steps.me.body.user._id}}/schedule/{{steps.me.body.user.schedules}}/event/create",
+  	"headers": {
+     	  "Authorization": "Bearer {{steps.login.body.token}}"
+  	},
+  	"body": {
+    	  "title": "Capstone Meeting",
+    	  "start": 1796140800000,
+    	  "end": 1796144400000
+  	},
+  	"expectedStatus": 201
+      }
+    ]
+  },
+
+  {
+    "name": "Event Appears In Schedule",
+    "commands": [
+      {
+  	"name": "reg",
+  	"method": "post",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "schedule-owner@example.com",
+    	  "password": "ValidPassword123!",
+    	  "username": "scheduleOwner"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "login",
+  	"method": "post",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "schedule-owner@example.com",
+    	  "password": "ValidPassword123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "me",
+  	"method": "get",
+  	"path": "/user/me",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.login.body.token}}"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "event",
+  	"method": "post",
+  	"path": "/user/{{steps.me.body.user._id}}/schedule/{{steps.me.body.user.schedules}}/event/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.login.body.token}}"
+  	},
+  	"body": {
+    	  "title": "Schedule Verification Event",
+    	  "start": 1796140800000,
+    	  "end": 1796144400000
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "schedule",
+  	"method": "get",
+  	"path": "/user/{{steps.me.body.user._id}}/schedule/all",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.login.body.token}}"
+  	},
+  	"expectedStatus": 200
+      }
+    ]
+  }
+
+]

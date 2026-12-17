@@ -1,0 +1,621 @@
+[
+  {
+    "name": "user - get own profile",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "me-profile@example.com",
+          "password": "ValidPassword123!",
+          "username": "profileUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "me-profile@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "me",
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "user": {
+            "username": "profileUser",
+            "pronouns": "they/them"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "user - edit username",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "edit-name@example.com",
+          "password": "ValidPassword123!",
+          "username": "oldName"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "edit-name@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "edit",
+        "method": "patch",
+        "path": "/user/me/edit",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "username": "newName"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "me",
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "user": {
+            "username": "newName"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "user - edit pronouns",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "edit-pronouns@example.com",
+          "password": "ValidPassword123!",
+          "username": "pronounUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "edit-pronouns@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "edit",
+        "method": "patch",
+        "path": "/user/me/edit",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "pronouns": "she/her"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "me",
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "user": {
+            "pronouns": "she/her"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "user - edit username and pronouns together",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "edit-profile@example.com",
+          "password": "ValidPassword123!",
+          "username": "originalUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "edit-profile@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "edit",
+        "method": "patch",
+        "path": "/user/me/edit",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "pronouns": "she/her",
+          "username": "updatedUser"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "me",
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "user": {
+            "username": "updatedUser",
+            "pronouns": "she/her"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! edit profile with no fields",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "empty-edit@example.com",
+          "password": "ValidPassword123!",
+          "username": "emptyEdit"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "empty-edit@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "edit",
+        "method": "patch",
+        "path": "/user/me/edit",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {},
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Missing edit fields"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user - change password and log in again",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "change-pass@example.com",
+          "password": "OldPassword123!",
+          "username": "passwordUser"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "change-pass@example.com",
+          "password": "OldPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "change",
+        "method": "patch",
+        "path": "/user/me/change-credentials",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "email": "change-pass@example.com",
+          "password": "OldPassword123!",
+          "newPassword": "NewPassword123!"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "newLogin",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "change-pass@example.com",
+          "password": "NewPassword123!"
+        },
+        "expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "user - change email and log in again",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "old-email@example.com",
+          "password": "ValidPassword123!",
+          "username": "emailUser"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "old-email@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "change",
+        "method": "patch",
+        "path": "/user/me/change-credentials",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "email": "old-email@example.com",
+          "password": "ValidPassword123!",
+          "newEmail": "new-email@example.com"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "newLogin",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "new-email@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "user -! change credentials with wrong current password",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "wrong-current-pass@example.com",
+          "password": "ValidPassword123!",
+          "username": "passwordCheck"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "wrong-current-pass@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "change",
+        "method": "patch",
+        "path": "/user/me/change-credentials",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "email": "wrong-current-pass@example.com",
+          "password": "WrongPassword123!",
+          "newPassword": "NewPassword123!"
+        },
+        "expectedStatus": 401,
+        "expectedBody": {
+          "msg": "Incorrect email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user - get another user",
+    "commands": [
+      {
+        "name": "regFirst",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "first-user@example.com",
+          "password": "ValidPassword123!",
+          "username": "firstUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginFirst",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "first-user@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "firstProfile",
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginFirst.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "regSecond",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "second-user@example.com",
+          "password": "ValidPassword123!",
+          "username": "secondUser"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "loginSecond",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "second-user@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "other",
+        "method": "get",
+        "path": "/user/{{steps.firstProfile.body.user._id}}",
+        "headers": {
+          "Authorization": "Bearer {{steps.loginSecond.body.token}}"
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "user": {
+            "username": "firstUser",
+            "pronouns": "they/them"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! get unknown user",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "unknown-user-check@example.com",
+          "password": "ValidPassword123!",
+          "username": "unknownCheck"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "unknown-user-check@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "other",
+        "method": "get",
+        "path": "/user/000000000000000000000000",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 404,
+        "expectedBody": {
+          "error": "user not found"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! get own profile without authorization",
+    "commands": [
+      {
+        "name": "me",
+        "method": "get",
+        "path": "/user/me",
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! edit without authorization",
+    "commands": [
+      {
+        "name": "edit",
+        "method": "patch",
+        "path": "/user/me/edit",
+        "body": {
+          "username": "updatedName"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! change credentials without authorization",
+    "commands": [
+      {
+        "name": "change",
+        "method": "patch",
+        "path": "/user/me/change-credentials",
+        "body": {
+          "email": "test@example.com",
+          "password": "ValidPassword123!",
+          "newPassword": "NewPassword123!"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! delete without authorization",
+    "commands": [
+      {
+        "name": "delete",
+        "method": "delete",
+        "path": "/user/me/delete",
+        "body": {
+          "username": "deleteUser",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user - delete account",
+    "commands": [
+      {
+        "name": "reg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "delete@example.com",
+          "password": "ValidPassword123!",
+          "username": "deleteUser"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "delete@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "delete",
+        "method": "delete",
+        "path": "/user/me/delete",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "email": "delete@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 204
+      }
+    ]
+  }
+]

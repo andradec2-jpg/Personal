@@ -1,0 +1,522 @@
+[
+  {
+    "name": "User Can Retrieve Personal Schedule",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule1@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser1"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule1@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "GET",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "User Can Retrieve Group Schedule",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule2@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser2"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule2@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "name": "Schedule Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "User Can Edit Personal Schedule",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule3@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser3"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule3@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "schedule",
+        "method": "GET",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "PATCH",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/{{steps.schedule.body.schedules.0._id}}/edit",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "args": {
+            "label": "Updated Personal Schedule",
+            "description": "Schedule editing test"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedBody": {
+          "schedule": {
+            "label": "Updated Personal Schedule",
+            "description": "Schedule editing test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "User Cannot Access Another Users Personal Schedule",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule4@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser4"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "ownerLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule4@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule5@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser5"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "otherLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule5@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "GET",
+        "path": "/user/{{steps.ownerLogin.body.user.id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.otherLogin.body.token}}"
+        },
+        "expectedStatus": 403
+      }
+    ]
+  },
+  {
+    "name": "Non Member Cannot Access Group Schedule",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule6@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser6"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "ownerLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule6@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+        },
+        "body": {
+          "name": "Private Schedule Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule7@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser7"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "otherLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule7@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "GET",
+        "path": "/group/{{steps.group.body.group._id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.otherLogin.body.token}}"
+        },
+        "expectedStatus": 403
+      }
+    ]
+  },
+  {
+    "name": "Schedule Cannot Be Independently Deleted",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule8@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser8"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule8@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "schedule",
+        "method": "GET",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "DELETE",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/{{steps.schedule.body.schedules.0._id}}/delete",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 405,
+        "expectedBody": {
+          "msg": "Schedules cannot be deleted independently"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Schedule Rejects Invalid Edit Arguments",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "schedule9@test.com",
+          "password": "Password123!",
+          "username": "scheduleuser9"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "schedule9@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "schedule",
+        "method": "GET",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/all",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "PATCH",
+        "path": "/user/{{steps.login.body.user.id}}/schedule/{{steps.schedule.body.schedules.0._id}}/edit",
+        "headers": {
+          "Authorization": "Bearer {{steps.login.body.token}}"
+        },
+        "body": {
+          "args": []
+        },
+        "expectedStatus": 400
+      }
+    ]
+  },
+{
+  "name": "Creating a Schedule Returns the Existing Schedule",
+  "commands": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "email": "schedule10@test.com",
+        "password": "Password123!",
+        "username": "scheduleuser10"
+      },
+      "expectedStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "body": {
+        "email": "schedule10@test.com",
+        "password": "Password123!"
+      },
+      "name": "login",
+      "expectedStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/user/{{steps.login.body.user.id}}/schedule/all",
+      "headers": {
+        "Authorization": "Bearer {{steps.login.body.token}}"
+      },
+      "name": "original",
+      "expectedStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/user/{{steps.login.body.user.id}}/schedule/create",
+      "headers": {
+        "Authorization": "Bearer {{steps.login.body.token}}"
+      },
+      "expectedStatus": 200,
+      "expectedBody": {
+        "schedule": {
+          "_id": "{{steps.original.body.schedules.0._id}}"
+        }
+      }
+    }
+  ]
+},
+{
+  "name": "User Can Edit Group Schedule",
+  "commands": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "email": "schedule11@test.com",
+        "password": "Password123!",
+        "username": "scheduleuser11"
+      },
+      "expectedStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "body": {
+        "email": "schedule11@test.com",
+        "password": "Password123!"
+      },
+      "name": "login",
+      "expectedStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/group/create",
+      "headers": {
+        "Authorization": "Bearer {{steps.login.body.token}}"
+      },
+      "body": {
+        "name": "Group Schedule Edit Test"
+      },
+      "name": "group",
+      "expectedStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/group/{{steps.group.body.group._id}}/schedule/all",
+      "headers": {
+        "Authorization": "Bearer {{steps.login.body.token}}"
+      },
+      "name": "schedule",
+      "expectedStatus": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/group/{{steps.group.body.group._id}}/schedule/{{steps.schedule.body.schedules.0._id}}/edit",
+      "headers": {
+        "Authorization": "Bearer {{steps.login.body.token}}"
+      },
+      "body": {
+        "args": {
+          "label": "Updated Group Schedule",
+          "description": "Testing group schedule editing"
+        }
+      },
+      "expectedStatus": 200,
+      "expectedBody": {
+        "schedule": {
+          "label": "Updated Group Schedule",
+          "description": "Testing group schedule editing"
+        }
+      }
+    }
+  ]
+},
+{
+  "name": "User Cannot Edit Another User's Schedule",
+  "commands": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "email": "schedule12@test.com",
+        "password": "Password123!",
+        "username": "scheduleuser12"
+      },
+      "expectedStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "body": {
+        "email": "schedule12@test.com",
+        "password": "Password123!"
+      },
+      "name": "ownerLogin",
+      "expectedStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/user/{{steps.ownerLogin.body.user.id}}/schedule/all",
+      "headers": {
+        "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+      },
+      "name": "schedule",
+      "expectedStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "email": "schedule13@test.com",
+        "password": "Password123!",
+        "username": "scheduleuser13"
+      },
+      "expectedStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "body": {
+        "email": "schedule13@test.com",
+        "password": "Password123!"
+      },
+      "name": "otherLogin",
+      "expectedStatus": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/user/{{steps.ownerLogin.body.user.id}}/schedule/{{steps.schedule.body.schedules.0._id}}/edit",
+      "headers": {
+        "Authorization": "Bearer {{steps.otherLogin.body.token}}"
+      },
+      "body": {
+        "args": {
+          "label": "Unauthorized Update"
+        }
+      },
+      "expectedStatus": 403
+    }
+  ]
+}
+]

@@ -1,0 +1,7 @@
+services:
+  mongo-cg:
+    image: mongo:8.0
+    ports:
+        - "${HOST_IP}:${MONGO_PORT}:${MONGO_DEFAULT_PORT}"
+    volumes:
+        - ./data/db:/data/db

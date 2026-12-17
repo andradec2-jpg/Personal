@@ -1,0 +1,255 @@
+[
+  {
+    "name": "register -! missing credentials",
+    "commands": [
+      {
+        "name": "noCredReg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {},
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "register -! malformed email",
+    "commands": [
+      {
+        "name": "badEmailReg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "not-an-email",
+          "password": "ValidPassword123!",
+          "username": "testUser"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "register -! missing password",
+    "commands": [
+      {
+        "name": "missPassReg",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "missing-password@example.com",
+          "username": "testUser"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "register -! non-unique email",
+    "commands": [
+      {
+        "name": "uniqReg1",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "duplicate@example.com",
+          "password": "ValidPassword123!",
+          "username": "firstUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "uniqReg2",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "duplicate@example.com",
+          "password": "ValidPassword123!",
+          "username": "secondUser"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "register - two good",
+    "commands": [
+      {
+        "name": "userReg1",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "user1e@example.com",
+          "password": "ValidPassword123!",
+          "username": "firstUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      },
+      {
+        "name": "userReg2",
+        "method": "post",
+        "path": "/auth/register",
+        "body": {
+          "email": "user2@example.com",
+          "password": "ValidPassword123!",
+          "username": "secondUser",
+          "pronouns": "they/them"
+        },
+        "expectedStatus": 201,
+        "expectedBody": {
+          "msg": "Success"
+        }
+      }
+    ]
+  },
+  {
+    "name": "login -! missing credentials",
+    "commands": [
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {},
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "login -! malformed email",
+    "commands": [
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "not-an-email",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "login -! unknown credentials",
+    "commands": [
+      {
+        "name": "login",
+        "method": "post",
+        "path": "/auth/login",
+        "body": {
+          "email": "unknown@example.com",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 401,
+        "expectedBody": {
+          "msg": "Invalid email or password"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! missing authorization",
+    "commands": [
+      {
+        "method": "get",
+        "path": "/user/me",
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      },
+      {
+        "method": "patch",
+        "path": "/user/me/edit",
+        "body": {
+          "username": "Updated Name"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      },
+      {
+        "method": "patch",
+        "path": "/user/me/change-credentials",
+        "body": {
+          "email": "test@example.com",
+          "password": "ValidPassword123!",
+          "newEmail": "new@example.com"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      },
+      {
+        "method": "delete",
+        "path": "/user/me/delete",
+        "body": {
+          "username": "testUser",
+          "password": "ValidPassword123!"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! malformed authorization",
+    "commands": [
+      {
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "not-a-bearer-token"
+        },
+        "expectedStatus": 400,
+        "expectedBody": {
+          "error": "Missing authorization"
+        }
+      }
+    ]
+  },
+  {
+    "name": "user -! invalid token",
+    "commands": [
+      {
+        "method": "get",
+        "path": "/user/me",
+        "headers": {
+          "Authorization": "Bearer invalid-token"
+        },
+        "expectedStatus": 403,
+        "expectedBody": {
+          "error": "Invalid or expired token"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+@startuml
+
+actor User
+
+participant "React UI" as UI
+participant "Express API" as API
+participant "MongoDB" as DB
+participant "Availability Analyzer" as Analyzer
+
+User -> UI : Select Group Calendar
+
+UI -> API : GET /groups/{groupId}/calendar
+API -> DB : Retrieve group calendar\nand member availability
+DB --> API : Calendar + availability data
+API --> UI : Group calendar loaded
+
+User -> UI : Run Availability Analysis
+
+UI -> API : POST /groups/{groupId}/analyze
+API -> DB : Fetch member schedules
+DB --> API : Availability data
+
+API -> Analyzer : Analyze schedules
+Analyzer --> API : Recommended timeslots
+
+API --> UI : Analysis results
+UI --> User : Display available times
+
+User -> UI : Select recommended time
+User -> UI : Create event
+
+UI -> API : POST /groups/{groupId}/events
+
+API -> DB : Save new event
+DB --> API : Event created
+
+API --> UI : Success response
+UI --> User : Event appears on calendar
+
+@enduml
+
+

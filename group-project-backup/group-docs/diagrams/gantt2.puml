@@ -1,0 +1,135 @@
+@startgantt
+printscale daily zoom 2
+title CanvasGroups Project Timeline v0.2
+header Updated 11/16/26
+Project starts 2026-11-16
+2026-12-7 to 2026-12-7 is named [Dev Goal] and is colored in steelblue
+2026-12-11 to 2026-12-11 is named [Due] and is colored in seagreen
+2026-11-25 to 2026-11-29 is named [Thanksgiving Break] and is colored in darkkhaki
+hide column start
+hide column end
+hide column duration
+
+' on the same line alias
+!$inlineof = "displays on same row as"
+' member colors
+!$markala = "orchid"
+!$meadow = "lightpink"
+!$caitlyn = "limegreen"
+!$all = "skyblue"
+' phase colors
+!$setup = "yellow"
+!$dev = "darkorange"
+!$test = "indianred"
+!$pack = "fuchsia"
+
+-- Setup --
+[Repo Structure] as [struc] is colored in $all/$setup
+    [struc] starts at D+0 and lasts 1 days
+[API Paths & Mongo] as [api] is colored in $meadow/$setup
+    [api] starts at [struc]'s end and lasts 2 days
+[Configs Setup] as [config] is colored in $caitlyn/$setup
+    [config] starts at [struc]'s end and lasts 2 days
+[React Placeholders] as [react] is colored in $markala/$setup
+    [react] starts at [struc]'s end and lasts 2 days
+[M1: Finished Setup] happens 1 days after [react]'s end
+
+-- Development --
+' markala
+[Auth Page] as [a-page] is colored in $markala/$dev
+    [a-page] starts at D+2 and lasts 4 days
+[Async Listener] as [lis] is colored in $markala/$dev
+    [lis] starts 7 days after [a-page]'s end and lasts 3 days and $inlineof [a-page]
+[Acc Mngmnt] as [acc] is colored in $markala/$dev
+    [acc] starts 0 days after [lis]'s end and lasts 3 days and $inlineof [lis]
+[User Pg] as [u-page] is colored in $markala/$dev
+    [u-page] starts at D+2 and lasts 2 days
+[Group Page] as [g-page] is colored in $markala/$dev
+    [g-page] starts at [u-page]'s end and lasts 3 days and $inlineof [u-page]
+[Event Modal] as [e-mod] is colored in $markala/$dev
+    [e-mod] starts at [g-page]'s end and lasts 3 days and $inlineof [g-page]
+[Calendar Component] as [cal] is colored in $markala/$dev
+    [cal] starts at [e-mod]'s end and lasts 5 days and $inlineof [e-mod]
+[Analyses] as [high] is colored in $markala/$dev
+    [high] starts at [cal]'s end and lasts 3 days and $inlineof [cal]
+[Calendar Toggles*] as [tog] is colored in $markala/$dev
+    [tog] starts at [cal]'s end and lasts 4 days
+
+[Frontend Draft] as [m1] happens 1 days after [e-mod]'s start
+[Complete Frontend] as [m2] happens 1 days after [high]'s end and $inlineof [m1]
+
+' meadow
+[Authentication] as [auth] is colored in $meadow/$dev
+    [auth] starts at D+2 and lasts 4 days
+[<color:red>Test] as [tst1] is colored in $meadow/$test
+    [tst1] starts at [auth]'s end and lasts 3 days and $inlineof [auth]
+[User] as [user] is colored in $meadow/$dev
+    [user] starts at D+4 and lasts 2 days
+[<color:red>Tst] as [tst3] is colored in $meadow/$test
+    [tst3] starts at [user]'s end and lasts 1 days and $inlineof [user]
+[Event] as [spans] is colored in $meadow/$dev
+    [spans] starts at D+14 and lasts 2 days and $inlineof [user]
+[<color:red>Test] as [tst5] is colored in $meadow/$test
+    [tst5] starts at [spans]'s end and lasts 3 days and $inlineof [spans]
+[Calendar Imports*] as [imp] is colored in $meadow/$dev
+[<color:red>Test] as [tst9] is colored in $meadow/$test
+/'[Package Tests] as [tstpack] is colored in $meadow/$pack'/
+/'    [tstpack] starts at D+13 and lasts 6 days and $inlineof [spans]'/
+
+' caitlyn
+[Socket.io] as [async] is colored in $caitlyn/$dev
+    [async] starts at D+2 and lasts 4 days
+[<color:red>Test] as [tst2] is colored in $caitlyn/$test
+    [tst2] starts at [async]'s end and lasts 3 days and $inlineof [async]
+[Group] as [grup] is colored in $caitlyn/$dev
+    [grup] starts at D+4 and lasts 2 days
+[<color:red>Tst] as [tst4] is colored in $caitlyn/$test
+    [tst4] starts at [grup]'s end and lasts 1 days and $inlineof [grup]
+[Schedule] as [sched] is colored in $caitlyn/$dev
+    [sched] starts 2 days before [spans]'s end and lasts 2 days and $inlineof [async]
+[<color:red>Test] as [tst6] is colored in $caitlyn/$test
+    [tst6] starts at [sched]'s end and lasts 2 days and $inlineof [sched]
+[Analyzer] as [avail] is colored in $caitlyn/$dev
+    [avail] starts 2 days before [tst6]'s end and lasts 3 days and $inlineof [grup]
+[<color:red>Test] as [tst7] is colored in $caitlyn/$test
+    [tst7] starts at [avail]'s end and lasts 2 days and $inlineof [avail]
+[Group Perms*] as [perm] is colored in $caitlyn/$dev
+[<color:red>Test] as [tst8]is colored in $caitlyn/$test
+
+' Enhancements
+[imp] starts at [sched]'s end and lasts 4 days
+    [tst9] starts at [imp]'s end and lasts 2 days and $inlineof [imp]
+[perm] starts at [avail]'s start and lasts 3 days
+    [tst8] starts at [perm]'s end and lasts 2 days and $inlineof [perm]
+
+[Sessions] as [m3] happens 1 days after [a-page]'s end
+[Asynchronous Updates] as [m4] happens 1 days after [lis]'s end and $inlineof [m3]
+[User & Group Schemata] as [m5] happens 1 days after [tst4]'s end
+[Time Schemata] as [m6] happens 0 days before [avail]'s start and $inlineof [m5]
+[Calendar & Analyzer] as [m7] happens 2 days after [avail]'s end and $inlineof [m6]
+[Extra Features] as [m8] happens 1 days after [imp]'s end and $inlineof [m4]
+
+-- Packaging --
+[Documentation] as [docs] is colored in $all/$pack
+    [docs] starts at D+15 and lasts 9 days
+[Clean Code] as [clean] is colored in $all/$pack
+    [clean] starts at D+16 and lasts 4 days
+[Full Debugging] as [debug] is colored in $all/$pack
+    [debug] starts at D+17 and lasts 5 days
+[Showcase Design] as [pack] is colored in $all/$pack
+    [pack] starts 1 days before [debug]'s end and lasts 4 days
+[Submitted] happens 1 days after [pack]'s end
+
+-- Legend --
+[Markala] as [leg] starts at D+0 and is colored in $markala and lasts 2 days
+[Meadow] starts at D+2 and is colored in $meadow and lasts 2 days and $inlineof [leg]
+[Caitlyn] starts at D+4 and is colored in $caitlyn and lasts 2 days and $inlineof [leg]
+[All Members] starts at D+6 and is colored in $all and lasts 4 days and $inlineof [leg]
+[Setup] as [leg2] starts at D+0 and is colored in transparent/$setup and lasts 2 days
+[Development] starts at D+2 and is colored in transparent/$dev and lasts 3 days and $inlineof [leg2]
+[Testing] starts at D+5 and is colored in transparent/$test and lasts 2 days and $inlineof [leg2]
+[Packaging] starts at D+7 and is colored in transparent/$pack and lasts 3 days and $inlineof [leg2]
+
+
+
+@endgantt

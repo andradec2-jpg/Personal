@@ -1,0 +1,521 @@
+[
+  {
+    "name": "Create Group Successfully",
+    "commands": [
+      {
+	"method": "POST",
+	"path": "/auth/register",
+	"body": {
+	  "email": "group@test.com",
+	  "password": "Password123!",
+	  "username": "groupuser"
+	},
+	"expectedStatus": 201
+      },
+      {
+	"name": "login",
+	"method": "POST",
+	"path": "/auth/login",
+	"body": {
+	  "email": "group@test.com",
+	  "password": "Password123!"
+	},
+	"expectedStatus": 200
+      },
+      {
+	"name": "group",
+	"method": "POST",
+	"path": "/group/create",
+	"headers": {
+	  "Authorization": "Bearer {{steps.login.body.token}}"
+	},
+	"body": {
+	  "name": "Capstone Team",
+	  "description": "Testing group creation"
+	},
+	"expectedStatus": 201
+      }
+    ]
+  },
+  {
+    "name": "Creator Can Access Group",
+    "commands": [
+      {
+	"method": "POST",
+	"path": "/auth/register",
+	"body": {
+	  "email": "owner@test.com",
+	  "password": "Password123!",
+	  "username": "owner"
+	},
+	"expectedStatus": 201
+      },
+      {
+	"name": "login",
+	"method": "POST",
+	"path": "/auth/login",
+	"body": {
+	  "email": "owner@test.com",
+	  "password": "Password123!"
+	},
+	"expectedStatus": 200
+      },
+      {
+	"name": "group",
+	"method": "POST",
+	"path": "/group/create",
+	"headers": {
+	  "Authorization": "Bearer {{steps.login.body.token}}"
+	},
+	"body": {
+	  "name": "Access Test Group"
+	},
+	"expectedStatus": 201
+      },
+      {
+	"method": "GET",
+	"path": "/group/{{steps.group.body.group._id}}",
+	"headers": {
+	  "Authorization": "Bearer {{steps.login.body.token}}"
+	},
+	"expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "Non Member Cannot Access Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+   	  "email": "owner2@test.com",
+    	  "password": "Password123!",
+    	  "username": "owner2"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "owner2@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Private Group"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+	"body": {
+	  "email": "intruder@test.com",
+	  "password": "Password123!",
+    	  "username": "intruder"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+	"name": "intruderLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "intruder@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "GET",
+  	"path": "/group/{{steps.group.body.group._id}}",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.intruderLogin.body.token}}"
+  	},
+  	"expectedStatus": 403
+      }
+    ]
+  },
+  {
+    "name": "User Can Join Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "owner3@test.com",
+    	  "password": "Password123!",
+    	  "username": "owner3"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "owner3@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Join Test Group"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "member@test.com",
+    	  "password": "Password123!",
+    	  "username": "member"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "memberLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "member@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "POST",
+  	"path": "/group/{{steps.group.body.group._id}}/join",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.memberLogin.body.token}}"
+  	},
+  	"expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "User Can Leave Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "owner4@test.com",
+    	  "password": "Password123!",
+    	  "username": "owner4"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "owner4@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Leave Test Group"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "leaveuser@test.com",
+    	  "password": "Password123!",
+    	  "username": "leaveuser"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "memberLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "leaveuser@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "POST",
+  	"path": "/group/{{steps.group.body.group._id}}/join",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.memberLogin.body.token}}"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "POST",
+  	"path": "/group/{{steps.group.body.group._id}}/leave",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.memberLogin.body.token}}"
+  	},
+  	"expectedStatus": 200
+      }
+    ]
+  },
+  {
+    "name": "Group Owner Can Edit Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "editowner@test.com",
+    	  "password": "Password123!",
+    	  "username": "editowner"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "editowner@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Original Group Name",
+    	  "description": "Original Description"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "PATCH",
+  	"path": "/group/{{steps.group.body.group._id}}/edit",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Updated Group Name",
+    	  "description": "Updated Description"
+  	},
+  	"expectedStatus": 200,
+	"expectedBody": {
+	  "msg": "Group updated successfully"
+	}
+      }
+    ]
+  },
+  {
+    "name": "Non Owner Cannot Edit Group",
+    "commands": [
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "groupowner@test.com",
+    	  "password": "Password123!",
+    	  "username": "groupowner"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "ownerLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "groupowner@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"name": "group",
+  	"method": "POST",
+  	"path": "/group/create",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Protected Group"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"method": "POST",
+  	"path": "/auth/register",
+  	"body": {
+    	  "email": "notowner@test.com",
+    	  "password": "Password123!",
+    	  "username": "notowner"
+  	},
+  	"expectedStatus": 201
+      },
+      {
+  	"name": "intruderLogin",
+  	"method": "POST",
+  	"path": "/auth/login",
+  	"body": {
+    	  "email": "notowner@test.com",
+    	  "password": "Password123!"
+  	},
+  	"expectedStatus": 200
+      },
+      {
+  	"method": "PATCH",
+  	"path": "/group/{{steps.group.body.group._id}}/edit",
+  	"headers": {
+    	  "Authorization": "Bearer {{steps.intruderLogin.body.token}}"
+  	},
+  	"body": {
+    	  "name": "Hacked Group Name"
+  	},
+  	"expectedStatus": 403
+      }
+    ]
+  },
+
+  {
+    "name": "Group Owner Can Delete Group",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "deleteowner@test.com",
+          "password": "Password123!",
+          "username": "deleteowner"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "ownerLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "deleteowner@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+        },
+        "body": {
+          "name": "Delete Test Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "DELETE",
+        "path": "/group/{{steps.group.body.group._id}}/delete",
+        "headers": {
+          "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+        },
+        "expectedStatus": 200
+      }
+    ]
+  },
+
+  {
+    "name": "Non Owner Cannot Delete Group",
+    "commands": [
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "deleteowner2@test.com",
+          "password": "Password123!",
+          "username": "deleteowner2"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "ownerLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "deleteowner2@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "name": "group",
+        "method": "POST",
+        "path": "/group/create",
+        "headers": {
+          "Authorization": "Bearer {{steps.ownerLogin.body.token}}"
+        },
+        "body": {
+          "name": "Protected Delete Group"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "notdeleteowner@test.com",
+          "password": "Password123!",
+          "username": "notdeleteowner"
+        },
+        "expectedStatus": 201
+      },
+      {
+        "name": "intruderLogin",
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "email": "notdeleteowner@test.com",
+          "password": "Password123!"
+        },
+        "expectedStatus": 200
+      },
+      {
+        "method": "DELETE",
+        "path": "/group/{{steps.group.body.group._id}}/delete",
+        "headers": {
+          "Authorization": "Bearer {{steps.intruderLogin.body.token}}"
+        },
+        "expectedStatus": 403
+      }
+    ]
+  }
+]

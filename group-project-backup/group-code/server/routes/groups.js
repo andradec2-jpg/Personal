@@ -4,11 +4,17 @@ import Group from "../db/models/Group.js";
 import User from "../db/models/User.js";
 import Schedule from "../db/models/Schedule.js";
 import {requireAuth} from "./auth.js";
+import {notifyUsers } from "../services/socket.js";
 
 const groupRouter = express.Router(); // /group
 groupRouter.use(requireAuth);
 
 // --- routes ---
+
+
+function pingGroup(req, userIds) {
+    notifyUsers(req.app.get("io"), userIds.map(String), "group:changed", {});
+}
 
 groupRouter.post("/create", async (req, res) => {
     try {
@@ -30,6 +36,19 @@ groupRouter.post("/create", async (req, res) => {
 	    // creator automatically becomes first member
 	    members: [req.auth.userId]
 	});
+
+	const owner = await User.findById(req.auth.userId);
+
+	if (!owner) {
+	    await group.deleteOne();
+
+	    return res.status(404).json({
+	        msg: "User not found"
+	    });
+	}
+
+	owner.groups.push(group._id);
+	await owner.save();
 
 	return res.status(201).json({
 	    message: "Group created successfully",
@@ -125,12 +144,119 @@ groupRouter.post("/:groupId/join", async (req, res) => {
 
     await group.save();
     await user.save();
-
+     pingGroup(req, group.members);
     return res.status(200).json({
         msg: "Joined group successfully"
     });
 });
 
+groupRouter.post("/:groupId/members", async (req, res) => {
+    const { groupId } = req.params ?? {};
+    const { userIds } = req.body ?? {};
+
+    // Validate group ID.
+    if (!mongoose.isValidObjectId(groupId)) {
+        return res.status(400).json({
+            msg: "Invalid group id"
+        });
+    }
+
+    // Require a non-empty array of user IDs.
+    if (!Array.isArray(userIds) || userIds.length === 0) {
+        return res.status(400).json({
+            msg: "At least one user ID is required"
+        });
+    }
+
+    // Validate every user ID.
+    if (!userIds.every(id => mongoose.isValidObjectId(id))) {
+        return res.status(400).json({
+            msg: "One or more user IDs are invalid"
+        });
+    }
+
+    // Prevent duplicate IDs in the request.
+    const uniqueUserIds = [...new Set(userIds.map(id => id.toString()))];
+
+    if (uniqueUserIds.length !== userIds.length) {
+        return res.status(400).json({
+            msg: "Duplicate user IDs were provided"
+        });
+    }
+
+    const group = await Group.findById(groupId);
+
+    if (!group) {
+        return res.status(404).json({
+            msg: "Group not found"
+        });
+    }
+
+    // Only the group owner can add other members.
+    if (group.owner.toString() !== req.auth.userId) {
+        return res.status(403).json({
+            msg: "Only the group owner can add members"
+        });
+    }
+
+    // Find all requested users.
+    const users = await User.find({
+        _id: { $in: uniqueUserIds }
+    });
+
+    if (users.length !== uniqueUserIds.length) {
+        return res.status(404).json({
+            msg: "One or more users were not found"
+        });
+    }
+
+    // Prevent adding users who are already members.
+    const alreadyMembers = users.some(user =>
+        group.members.some(
+            member => member.toString() === user._id.toString()
+        )
+    );
+
+    if (alreadyMembers) {
+        return res.status(409).json({
+            msg: "One or more users are already group members"
+        });
+    }
+
+    // Check the group's maximum membership.
+    const groupMax = Number(process.env.GROUP_MEMBER_MAX);
+
+    if (group.members.length + users.length > groupMax) {
+        return res.status(400).json({
+            msg: "Adding these users would exceed the group member limit"
+        });
+    }
+
+    // Check each user's maximum group memberships.
+    const userGroupMax = Number(process.env.USER_GROUP_MAX);
+
+    if (users.some(user => user.groups.length >= userGroupMax)) {
+        return res.status(400).json({
+            msg: "One or more users have reached their group membership limit"
+        });
+    }
+
+    // Update both sides of the membership relationship.
+    for (const user of users) {
+        group.members.push(user._id);
+        user.groups.push(group._id);
+        await user.save();
+    }
+
+    await group.save();
+    pingGroup(req, group.members); 
+    await group.populate("members", "username");
+
+    return res.status(200).json({
+        msg: "Members added successfully",
+        group
+    });
+});
 
 groupRouter.post("/:groupId/leave", async (req, res) => {
     const { groupId } = req.params ?? {};
@@ -183,7 +309,7 @@ groupRouter.post("/:groupId/leave", async (req, res) => {
 
     await group.save();
     await user.save();
-
+    pingGroup(req, [...group.members, user._id]);
     return res.status(200).json({
     	msg: "Left group successfully"
     });
@@ -191,7 +317,7 @@ groupRouter.post("/:groupId/leave", async (req, res) => {
 
 groupRouter.patch("/:groupId/edit", async (req, res) => {
     const { groupId } = req.params ?? {};
-    const { name, description } = req.body ?? {};
+const { name, description } = req.body ?? {};
 
     if (!mongoose.isValidObjectId(groupId)) {
 	return res.status(400).json({
@@ -206,7 +332,7 @@ groupRouter.patch("/:groupId/edit", async (req, res) => {
 	});
     }
 
-    const group = await Group.findById(groupId);
+    const group = await Group.findById(groupId).populate("schedules");
 
     if (!group) {
 	return res.status(404).json({
@@ -229,7 +355,7 @@ groupRouter.patch("/:groupId/edit", async (req, res) => {
 	group.description = description;
 
     await group.save();
-
+    pingGroup(req, group.members);
     return res.status(200).json({
 	msg: "Group updated successfully",
 	group
@@ -272,8 +398,10 @@ groupRouter.delete("/:groupId/delete", async (req, res) => {
     }
 
     // Delete the group itself.
+    const formerMembers = [...group.members];
     await group.deleteOne();
-
+    pingGroup(req, formerMembers);
+    
     return res.status(200).json({
 	msg: "Group deleted successfully"
     });
